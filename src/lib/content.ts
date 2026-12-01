@@ -979,8 +979,8 @@ export const videos: VideoItem[] = [
   },
 ];
 
-export const TERMS_URL = "https://drive.google.com/file/d/17yNy12MSPRBPWSS4Tp0SbyLrC80qfzos/view?usp=drive_link";
-export const ETHICS_URL = "https://drive.google.com/file/d/17xlFSVCQV3gbfqhONMmTuHKVCG2aUMTR/view?usp=drive_link";
+export const TERMS_URL = "https://drive.google.com/file/d/17yNy12MSPRBPWSS4Tp0SbyLrC80qfzos/view?usp=sharing";
+export const ETHICS_URL = "https://drive.google.com/file/d/17xlFSVCQV3gbfqhONMmTuHKVCG2aUMTR/view?usp=sharing";
 
 export const socialLinks = [
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/gateworld_ofc?gwpx=MnUwYWc3OGJ0OHVy" },
