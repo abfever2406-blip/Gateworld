@@ -18,7 +18,7 @@ export function Videos() {
         <figure style={{ margin: 0 }}>
           <figcaption className="kicker">{t("vidFeatured")}</figcaption>
           <h3>{tx(lang, current.title)}</h3>
-          <video key={current.src} className="player" controls preload="none" poster={current.poster}>
+          <video key={current.src} className="player" controls playsInline preload="metadata" poster={current.poster}>
             <source src={current.src} type="video/mp4" />
           </video>
           <p>{tx(lang, current.description)}</p>

@@ -818,54 +818,91 @@ export type Product = {
   category: ProductCategory;
   price: number;
   image: string;
+  gallery: string[];
   detail: Bi;
+  material: Bi;
+  size: Bi;
+  care: Bi;
 };
 
 export const products: Product[] = [
   {
     id: "bolsa",
-    name: { es: "Bolsa de viaje", en: "Travel tote" },
-    description: { es: "Bolsa amplia de lona para un día de mercado o de playa.", en: "A roomy canvas tote for a market day or the beach." },
+    name: { es: "Bolsa Gate World", en: "Gate World tote" },
+    description: { es: "Bolsa de lona cruda con asas azules, logo y ruta de avión.", en: "Natural canvas tote with blue handles, logo and a flight path." },
     category: "bag",
-    price: 349,
-    image: "/media/shop/bolsa.jpg",
-    detail: { es: "Pieza de demostración. La foto es de referencia y no trae el logo impreso.", en: "Sample piece. The photo is a reference and is not printed with the logo." },
+    price: 449,
+    image: "/media/shop/bolsa.png",
+    gallery: ["/media/shop/bolsa.png", "/media/shop/bolsa-lado.png"],
+    detail: { es: "Lona resistente, base azul y franja cielo. El vuelo va bordado en la cara frontal.", en: "Sturdy canvas, a blue base and a sky stripe. The flight is printed on the front." },
+    material: { es: "Lona de algodón", en: "Cotton canvas" },
+    size: { es: "38 × 42 cm", en: "38 × 42 cm" },
+    care: { es: "Lavado a mano y secado al aire", en: "Hand wash and air dry" },
   },
   {
     id: "gorra",
     name: { es: "Gorra de ruta", en: "Route cap" },
-    description: { es: "Gorra clara para sol de muelle o de mirador.", en: "A light cap for sun on a pier or a viewpoint." },
+    description: { es: "Gorra crema con visera azul, logo GATE WORLD y avión.", en: "Cream cap with a blue brim, GATE WORLD logo and a plane." },
     category: "wear",
-    price: 249,
-    image: "/media/shop/gorra.jpg",
-    detail: { es: "Talla única de ejemplo. No hay inventario real.", en: "Sample one-size. There is no live inventory." },
+    price: 329,
+    image: "/media/shop/gorra.png",
+    gallery: ["/media/shop/gorra.png", "/media/shop/gorra-lado.png"],
+    detail: { es: "Seis paneles, botón azul y costura de la ruta en el costado.", en: "Six panels, a blue button and the route stitched on the side." },
+    material: { es: "Algodón twill", en: "Cotton twill" },
+    size: { es: "Ajustable", en: "Adjustable" },
+    care: { es: "Limpiar con paño húmedo", en: "Spot clean" },
   },
   {
-    id: "taza",
-    name: { es: "Taza de bitácora", en: "Logbook mug" },
-    description: { es: "Taza de cerámica para el café de antes de salir.", en: "A ceramic mug for the coffee before you head out." },
-    category: "home",
-    price: 189,
-    image: "/media/shop/taza.jpg",
-    detail: { es: "Precio de referencia en pesos mexicanos.", en: "Reference price in Mexican pesos." },
+    id: "playera",
+    name: { es: "Playera de corrientes", en: "Current tee" },
+    description: { es: "Playera con olas en azul, cielo y arena, y el monograma GW.", en: "A tee of blue, sky and sand waves, with the GW monogram." },
+    category: "wear",
+    price: 499,
+    image: "/media/shop/playera.png",
+    gallery: ["/media/shop/playera.png", "/media/shop/playera-puesta.png"],
+    detail: { es: "Estampado en toda la prenda. El logo GW va al pecho.", en: "All-over print. The GW mark sits on the chest." },
+    material: { es: "Algodón peinado", en: "Combed cotton" },
+    size: { es: "CH a XG", en: "XS to XL" },
+    care: { es: "Lavar al revés, agua fría", en: "Wash inside out, cold" },
   },
   {
-    id: "bitacora",
-    name: { es: "Bitácora en blanco", en: "Blank logbook" },
-    description: { es: "Cuaderno para fechas, comidas y lo que no quieres olvidar.", en: "A notebook for dates, meals and what you don't want to forget." },
-    category: "paper",
-    price: 279,
-    image: "/media/shop/bitacora.jpg",
-    detail: { es: "Papelería de demostración, sin pedido a imprenta.", en: "Sample stationery, with no print order behind it." },
+    id: "sueter",
+    name: { es: "Suéter de corrientes", en: "Current sweater" },
+    description: { es: "Tejido con el mismo dibujo de olas y el monograma GW.", en: "A knit with the same wave pattern and the GW monogram." },
+    category: "wear",
+    price: 899,
+    image: "/media/shop/sueter.png",
+    gallery: ["/media/shop/sueter.png", "/media/shop/sueter-puesta.png"],
+    detail: { es: "Cuello, puños y bajo en azul medio. Tejido visible.", en: "Collar, cuffs and hem in mid blue. The knit is visible." },
+    material: { es: "Mezcla de algodón y acrílico", en: "Cotton and acrylic blend" },
+    size: { es: "CH a XG", en: "XS to XL" },
+    care: { es: "Lavado delicado y secado en plano", en: "Gentle wash, dry flat" },
+  },
+  {
+    id: "nuvira",
+    name: { es: "Peluche Nuvira", en: "Nuvira plush" },
+    description: { es: "Nuvira de peluche, con clipboard y playera Gate World.", en: "A Nuvira plush with a clipboard and a Gate World shirt." },
+    category: "trip",
+    price: 549,
+    image: "/media/shop/nuvira-peluche.png",
+    gallery: ["/media/shop/nuvira-peluche.png", "/media/shop/nuvira-lado.png"],
+    detail: { es: "Ave guía de Gateworld. Pico y patas naranjas, alas blancas.", en: "Gateworld's guide bird. Orange beak and feet, white wings." },
+    material: { es: "Peluche suave", en: "Soft plush" },
+    size: { es: "28 cm", en: "28 cm" },
+    care: { es: "No lavar en máquina", en: "Do not machine wash" },
   },
   {
     id: "estampa",
-    name: { es: "Estampa de costa", en: "Coast print" },
-    description: { es: "Lámina de dos sillas frente al mar, para el muro de quien ya volvió.", en: "A print of two chairs facing the sea, for the wall of someone who already came home." },
-    category: "home",
-    price: 159,
-    image: "/media/shop/postales.jpg",
-    detail: { es: "Imagen de stock usada como estampa de ejemplo.", en: "Stock image used as a sample print." },
+    name: { es: "Estampa Bangkok 1960", en: "Bangkok 1960 print" },
+    description: { es: "Estampa tipo timbre de Wat Paknam Phasi Charoen.", en: "A stamp-style print of Wat Paknam Phasi Charoen." },
+    category: "paper",
+    price: 219,
+    image: "/media/shop/estampa-bangkok.png",
+    gallery: ["/media/shop/estampa-bangkok.png"],
+    detail: { es: "Tinta naranja sobre blanco, con el borde dentado del sello.", en: "Orange ink on white, with the stamp's perforated edge." },
+    material: { es: "Papel de arte", en: "Art paper" },
+    size: { es: "20 × 20 cm", en: "20 × 20 cm" },
+    care: { es: "Marco y luz indirecta", en: "Frame it, keep out of direct sun" },
   },
 ];
 
@@ -942,12 +979,13 @@ export const videos: VideoItem[] = [
   },
 ];
 
-/** Replace hrefs with the company's real profiles. These are homepages, not claimed official accounts. */
+export const TERMS_URL = "https://drive.google.com/file/d/17yNy12MSPRBPWSS4Tp0SbyLrC80qfzos/view?usp=drive_link";
+export const ETHICS_URL = "https://drive.google.com/file/d/17xlFSVCQV3gbfqhONMmTuHKVCG2aUMTR/view?usp=drive_link";
+
 export const socialLinks = [
-  { id: "instagram", label: "Instagram", href: "https://www.instagram.com/" },
-  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/" },
-  { id: "x", label: "X", href: "https://x.com/" },
-  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/" },
+  { id: "instagram", label: "Instagram", href: "https://www.instagram.com/gateworld_ofc?gwpx=MnUwYWc3OGJ0OHVy" },
+  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/share/1A5YpLxjx2/?mibextid=wwXIfr" },
+  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@nuvira.ofc?_r=1&_t=ZS-9BlCm4OknFH" },
 ] as const;
 
 export function continentKey(id: Continent | "all") {

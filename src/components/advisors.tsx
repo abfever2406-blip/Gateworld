@@ -1,7 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Mail, Phone, Send, X } from "lucide-react";
 import { advisors, findAdvisor, tx } from "@/lib/content";
-import { assistantReply } from "@/lib/chat";
+import { assistantReply, buildItinerary } from "@/lib/chat";
 import { useI18n } from "@/lib/i18n";
 import { useStore, type ChatMessage } from "@/lib/store";
 import { Reveal, SectionIcon } from "@/components/ui";
@@ -9,6 +9,16 @@ import { Reveal, SectionIcon } from "@/components/ui";
 export function Advisors() {
   const { t, lang } = useI18n();
   const openChat = useStore((s) => s.openChat);
+  const pushMessage = useStore((s) => s.pushMessage);
+  const sendItinerary = (advisorId: string, advisorName: string) => {
+    openChat(advisorId);
+    pushMessage(advisorId, {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      text: buildItinerary(useStore.getState().trips, lang, advisorName),
+      at: new Date().toISOString(),
+    });
+  };
   return (
     <section id="asesores" className="section section-alt">
       <div className="section-head">
@@ -45,6 +55,9 @@ export function Advisors() {
                 <button type="button" className="btn" onClick={() => openChat(advisor.id)}>
                   {t("advChat")}
                 </button>
+                <button type="button" className="btn btn-soft" onClick={() => sendItinerary(advisor.id, advisor.name)}>
+                  {t("advItinerary")}
+                </button>
               </div>
             </article>
           </Reveal>
@@ -60,6 +73,7 @@ export function ChatDock() {
   const advisorId = useStore((s) => s.activeAdvisorId);
   const closeChat = useStore((s) => s.closeChat);
   const threads = useStore((s) => s.threads);
+  const trips = useStore((s) => s.trips);
   const pushMessage = useStore((s) => s.pushMessage);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -85,6 +99,7 @@ export function ChatDock() {
       advisor,
       text: value,
       historyLength: messages.length,
+      trips,
     });
     pushMessage(advisor.id, {
       id: crypto.randomUUID(),

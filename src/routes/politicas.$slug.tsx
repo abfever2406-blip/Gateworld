@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { findPolicy, policies } from "@/lib/policies";
-import { tx } from "@/lib/content";
+import { ETHICS_URL, TERMS_URL, tx } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { Shell } from "@/components/shell";
 
@@ -12,6 +12,8 @@ function PolicyPage() {
   const { slug } = Route.useParams();
   const { t, lang } = useI18n();
   const policy = findPolicy(slug);
+  const es = lang === "es";
+  const pdf = policy?.slug === "terminos" ? TERMS_URL : policy?.slug === "conducta" ? ETHICS_URL : null;
   return (
     <Shell>
       <main id="contenido" className="section">
@@ -22,6 +24,19 @@ function PolicyPage() {
             {policy.paragraphs.map((paragraph) => (
               <p key={paragraph.es}>{tx(lang, paragraph)}</p>
             ))}
+            {pdf ? (
+              <p>
+                <a href={pdf} target="_blank" rel="noopener noreferrer">
+                  {policy.slug === "terminos"
+                    ? es
+                      ? "Abrir el PDF de términos y condiciones"
+                      : "Open the terms and conditions PDF"
+                    : es
+                      ? "Abrir el PDF del código de ética"
+                      : "Open the code of ethics PDF"}
+                </a>
+              </p>
+            ) : null}
             <div className="chips" style={{ marginTop: "1rem" }}>
               {policies.map((item) => (
                 <Link key={item.slug} to="/politicas/$slug" params={{ slug: item.slug }} className="chip">

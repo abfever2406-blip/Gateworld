@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { advisors, destinations } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import type { SectionId } from "@/lib/sections";
-import { useStore } from "@/lib/store";
+import { useStore, useHydrated } from "@/lib/store";
 import { Shell } from "@/components/shell";
 import { Globe } from "@/components/globe";
 import { Destinations } from "@/components/destinations";
@@ -25,9 +25,49 @@ function scrollToSection(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
+function PublicHome() {
+  const { t, lang } = useI18n();
+  const es = lang === "es";
+  return (
+    <Shell>
+      <main id="contenido">
+        <header className="hero">
+          <div className="hero-copy">
+            <p className="hero-eyebrow">{t("heroKicker")}</p>
+            <h1>{t("heroTitle")}</h1>
+            <p className="hero-lead">
+              {es
+                ? "Gateworld ordena destinos, un planeta, una agenda y asesores en un solo lugar. Entras, aceptas los términos y después ves el menú completo."
+                : "Gateworld puts destinations, a planet, an agenda and advisors in one place. You sign in, accept the terms, and then the full menu opens."}
+            </p>
+            <div className="actions">
+              <Link className="link-cta" to="/login">
+                {es ? "Entrar" : "Sign in"}
+              </Link>
+            </div>
+          </div>
+        </header>
+        <section id="como" className="section">
+          <div className="section-head">
+            <h2><SectionIcon name="como" />{t("howTitle")}</h2>
+            <p>{t("howLead")}</p>
+          </div>
+          <div className="steps">
+            <article className="step"><i>1</i><h3>{t("step1t")}</h3><p>{t("step1d")}</p></article>
+            <article className="step"><i>2</i><h3>{t("step2t")}</h3><p>{t("step2d")}</p></article>
+            <article className="step"><i>3</i><h3>{t("step3t")}</h3><p>{t("step3d")}</p></article>
+          </div>
+        </section>
+      </main>
+    </Shell>
+  );
+}
+
 export function Home({ section }: { section?: SectionId }) {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const hydrated = useHydrated();
+  const sessionEmail = useStore((s) => s.sessionEmail);
   const selectedId = useStore((s) => s.mapFocus);
   const setSelectedId = useStore((s) => s.setMapFocus);
   const draft = useStore((s) => s.planDraft);
@@ -100,6 +140,7 @@ export function Home({ section }: { section?: SectionId }) {
   );
   const consume = useCallback(() => setDraft(null), [setDraft]);
   const countries = new Set(destinations.map((d) => d.country.es)).size;
+  if (!hydrated || !sessionEmail) return <PublicHome />;
   const mosaic = [
     { id: "santorini", src: "/media/dest/santorini.jpg", name: "Santorini" },
     { id: "cancun", src: "/media/dest/cancun.jpg", name: "Cancún" },

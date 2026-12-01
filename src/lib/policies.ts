@@ -63,8 +63,8 @@ export const policies: PolicyDoc[] = [
     title: { es: "Política de seguridad", en: "Security policy" },
     paragraphs: [
       {
-        es: "Esta demo no pide contraseñas y no debes escribirlas en el chat, en una reseña ni en el formulario. El almacenamiento local no es una caja fuerte.",
-        en: "This demo does not ask for passwords, and you should not type one into chat, a review or the form. Local storage is not a safe.",
+        es: "La cuenta se guarda en este navegador. La contraseña queda solo como un resumen SHA-256, nunca en texto claro. No la escribas en el chat, en una reseña ni en el formulario.",
+        en: "The account stays in this browser. The password is stored only as a SHA-256 digest, never in clear text. Do not type it into chat, a review or the form.",
       },
       {
         es: "No declaramos pruebas de penetración, cifrado de extremo a extremo ni un centro de operaciones. El candado del sitio, si aparece, lo pone el alojamiento, no una certificación nuestra.",

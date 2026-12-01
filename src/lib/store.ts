@@ -25,6 +25,14 @@ export type Review = {
   demo?: boolean;
 };
 
+export type Account = {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  termsAt: string;
+};
+
 export type CartItem = { productId: string; qty: number };
 
 export type ChatMessage = {
@@ -123,6 +131,8 @@ type State = {
   toast: string | null;
   mapFocus: string | null;
   planDraft: string | null;
+  users: Account[];
+  sessionEmail: string | null;
   setProfileName: (name: string) => void;
   setPlan: (plan: PlanId) => void;
   addTrip: (trip: Trip) => boolean;
@@ -144,6 +154,9 @@ type State = {
   toggleFavorite: (id: string) => void;
   setMapFocus: (id: string | null) => void;
   setPlanDraft: (id: string | null) => void;
+  registerAccount: (input: { name: string; email: string; passwordHash: string }) => boolean;
+  loginAccount: (email: string, passwordHash: string) => boolean;
+  logoutAccount: () => void;
 };
 
 export const useStore = create<State>()(
@@ -163,6 +176,8 @@ export const useStore = create<State>()(
       toast: null,
       mapFocus: null,
       planDraft: null,
+      users: [],
+      sessionEmail: null,
       setProfileName: (profileName) => set({ profileName }),
       setPlan: (plan) => set({ plan }),
       addTrip: (trip) => {
@@ -211,6 +226,27 @@ export const useStore = create<State>()(
       },
       setMapFocus: (mapFocus) => set({ mapFocus }),
       setPlanDraft: (planDraft) => set({ planDraft }),
+      registerAccount: ({ name, email, passwordHash }) => {
+        const emailKey = email.trim().toLowerCase();
+        if (!emailKey || get().users.some((user) => user.email === emailKey)) return false;
+        const account: Account = {
+          id: crypto.randomUUID(),
+          name: name.trim(),
+          email: emailKey,
+          passwordHash,
+          termsAt: new Date().toISOString(),
+        };
+        set({ users: [...get().users, account], sessionEmail: emailKey, profileName: account.name });
+        return true;
+      },
+      loginAccount: (email, passwordHash) => {
+        const emailKey = email.trim().toLowerCase();
+        const account = get().users.find((user) => user.email === emailKey && user.passwordHash === passwordHash);
+        if (!account) return false;
+        set({ sessionEmail: emailKey, profileName: account.name });
+        return true;
+      },
+      logoutAccount: () => set({ sessionEmail: null }),
     }),
     {
       name: "gw-state",
@@ -224,6 +260,8 @@ export const useStore = create<State>()(
         contacts: s.contacts,
         lastOrderAt: s.lastOrderAt,
         favorites: s.favorites,
+        users: s.users,
+        sessionEmail: s.sessionEmail,
       }),
     },
   ),

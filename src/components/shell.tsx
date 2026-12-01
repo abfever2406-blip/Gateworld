@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUp, Facebook, Instagram, Moon, Sun, Twitter } from "lucide-react";
+import { ArrowUp, Facebook, Instagram, Moon, Sun } from "lucide-react";
 import { socialLinks } from "@/lib/content";
 import { policies } from "@/lib/policies";
 import { useI18n } from "@/lib/i18n";
@@ -12,7 +12,6 @@ import { LogoBoot, Nuvira } from "@/components/nuvira";
 function SocialIcon({ id }: { id: string }) {
   if (id === "instagram") return <Instagram size={16} aria-hidden="true" />;
   if (id === "facebook") return <Facebook size={16} aria-hidden="true" />;
-  if (id === "x") return <Twitter size={16} aria-hidden="true" />;
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
       <path d="M14.5 3c.6 3.2 2.4 5.4 5.5 6.2v3.1c-1.9 0-3.5-.6-5-1.6v6.8c0 3.4-2.6 6.5-6.3 6.5S2.4 20.9 2.4 17.5c0-3.3 2.5-6 5.8-6.4v3.2c-1.3.4-2.2 1.6-2.2 3.1 0 1.8 1.4 3.2 3.2 3.2s3.2-1.4 3.2-3.2V3h2.1Z" />
@@ -49,7 +48,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
   const profileName = useStore((s) => s.profileName);
   const plan = useStore((s) => s.plan);
-  const name = hydrated ? profileName : "";
+  const sessionEmail = useStore((s) => s.sessionEmail);
+  const logoutAccount = useStore((s) => s.logoutAccount);
+  const signed = hydrated && !!sessionEmail;
+  const name = signed ? profileName : "";
   const activePlan = hydrated ? plan : "free";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const fromPath = pathname.replace(/^\//, "");
@@ -125,17 +127,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
           Gateworld
         </Link>
         <nav className="nav-links" aria-label="Gateworld">
-          {mainLinks.map(([id, key]) => (
-            <Link
-              key={id}
-              to="/$section"
-              params={{ section: id }}
-              className={active === id ? "is-on" : undefined}
-              onClick={close}
-            >
-              {t(key)}
-            </Link>
-          ))}
+          {signed
+            ? mainLinks.map(([id, key]) => (
+                <Link
+                  key={id}
+                  to="/$section"
+                  params={{ section: id }}
+                  className={active === id ? "is-on" : undefined}
+                  onClick={close}
+                >
+                  {t(key)}
+                </Link>
+              ))
+            : null}
+          {signed ? (
           <div className="more">
             <button type="button" className="btn btn-ghost" aria-expanded={more} onClick={() => setMore((v) => !v)}>
               {t("navMore")}
@@ -156,11 +161,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </div>
             ) : null}
           </div>
+          ) : (
+            <Link className="btn" to="/login" onClick={close}>
+              {lang === "es" ? "Entrar" : "Sign in"}
+            </Link>
+          )}
           {name ? (
             <span title={t("helloHint")}>
               {t("hello")}, {name}
               {activePlan === "exclusive" ? " · Expedición" : activePlan === "premium" ? " · Viajero" : ""}
             </span>
+          ) : null}
+          {signed ? (
+            <button type="button" className="btn btn-ghost" onClick={logoutAccount}>
+              {lang === "es" ? "Salir" : "Log out"}
+            </button>
           ) : null}
           <button
             type="button"
@@ -207,25 +222,29 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div>
             <strong>{t("footerExplore")}</strong>
             <div>
-              {mainLinks.map(([id, key]) => (
-                <div key={id}>
-                  <Link to="/$section" params={{ section: id }}>
-                    {t(key)}
-                  </Link>
-                </div>
-              ))}
+              {signed
+                ? mainLinks.map(([id, key]) => (
+                    <div key={id}>
+                      <Link to="/$section" params={{ section: id }}>
+                        {t(key)}
+                      </Link>
+                    </div>
+                  ))
+                : null}
             </div>
           </div>
           <div>
             <strong>{t("footerCompany")}</strong>
             <div>
-              {moreLinks.map(([id, key]) => (
-                <div key={id}>
-                  <Link to="/$section" params={{ section: id }}>
-                    {t(key)}
-                  </Link>
-                </div>
-              ))}
+              {signed
+                ? moreLinks.map(([id, key]) => (
+                    <div key={id}>
+                      <Link to="/$section" params={{ section: id }}>
+                        {t(key)}
+                      </Link>
+                    </div>
+                  ))
+                : null}
             </div>
           </div>
           <div>
@@ -239,23 +258,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               ))}
             </div>
-            <strong style={{ display: "block", marginTop: "1rem" }}>{t("footerFollow")}</strong>
-            <div className="socials">
-              {socialLinks.map((item) => (
-                <a
-                  key={item.id}
-                  className="icon-btn"
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${item.label}. ${t("openExternal")}`}
-                >
-                  <SocialIcon id={item.id} />
-                </a>
-              ))}
-            </div>
-            <small>{t("footerSocialNote")}</small>
           </div>
+        </div>
+        <div className="social-row">
+          <strong>{t("footerFollow")}</strong>
+          <div className="socials">
+            {socialLinks.map((item) => (
+              <a
+                key={item.id}
+                className="icon-btn"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${item.label}. ${t("openExternal")}`}
+              >
+                <SocialIcon id={item.id} />
+              </a>
+            ))}
+          </div>
+          <small>{t("footerSocialNote")}</small>
         </div>
         <div className="legal">
           <div>© {t("footerCopy")}</div>

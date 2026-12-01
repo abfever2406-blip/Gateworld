@@ -2,17 +2,20 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Send, X } from "lucide-react";
 import { guideReply, type GuideMood, type GuideTarget } from "@/lib/guide";
+import { buildItinerary } from "@/lib/chat";
 import { useI18n } from "@/lib/i18n";
 import { isSection } from "@/lib/sections";
+import { useStore } from "@/lib/store";
 
 type Line = { id: string; role: "user" | "guide"; text: string; target?: GuideTarget };
 
-const chips = ["destinos", "planeta", "agenda", "asesores", "tienda", "planes"] as const;
+const chips = ["cancún", "itinerario", "tienda", "planeta", "asesores", "planes"] as const;
 
 export function Nuvira() {
   const { lang } = useI18n();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const sessionEmail = useStore((s) => s.sessionEmail);
   const [open, setOpen] = useState(false);
   const [mood, setMood] = useState<GuideMood>("wave");
   const [hint, setHint] = useState("");
@@ -44,6 +47,11 @@ export function Nuvira() {
 
   const go = (target: GuideTarget) => {
     setMood("point");
+    if (target.kind === "section" && !sessionEmail) {
+      void navigate({ to: "/login" });
+      setOpen(false);
+      return;
+    }
     if (target.kind === "section") {
       void navigate({ to: "/$section", params: { section: target.id } });
     } else {
@@ -55,15 +63,28 @@ export function Nuvira() {
   const ask = (value: string) => {
     const clean = value.trim();
     if (!clean) return;
-    const answer = guideReply(clean, lang);
-    setLines((current) => [
-      ...current,
-      { id: crypto.randomUUID(), role: "user", text: clean },
-      { id: crypto.randomUUID(), role: "guide", text: answer.text, target: answer.target },
-    ]);
+    const signed = !!useStore.getState().sessionEmail;
+    let answer = guideReply(clean, lang);
+    if (/itinerario|itinerary/.test(clean.toLowerCase())) {
+      answer = {
+        mood: "happy",
+        target: { kind: "section", id: "agenda" },
+        text: signed
+          ? buildItinerary(useStore.getState().trips, lang, "Nuvira")
+          : es
+            ? "Para armarte el itinerario primero entra y acepta los términos. Tu agenda se guarda con la cuenta, en este navegador."
+            : "Sign in and accept the terms so I can build the itinerary. Your agenda stays with the account, in this browser.",
+      };
+    }
+    const userLine: Line = { id: crypto.randomUUID(), role: "user", text: clean };
+    const guideLine: Line = { id: crypto.randomUUID(), role: "guide", text: answer.text, target: answer.target };
+    setLines((current) => [...current, userLine]);
     setText("");
     setMood("think");
-    window.setTimeout(() => setMood(answer.mood), 420);
+    window.setTimeout(() => {
+      setLines((current) => [...current, guideLine]);
+      setMood(answer.mood);
+    }, 460);
   };
 
   const send = (event: FormEvent) => {
@@ -78,7 +99,7 @@ export function Nuvira() {
           <header>
             <div>
               <strong>Nuvira</strong>
-              <p>{es ? "Guía de la demo. No es una persona en línea." : "Demo guide. Not a person online."}</p>
+              <p>{es ? "Ave guía. Te llevo por Gateworld y armo tu itinerario." : "Guide bird. I walk you through Gateworld and build your itinerary."}</p>
             </div>
             <button type="button" className="icon-btn" aria-label={es ? "Cerrar chat de Nuvira" : "Close Nuvira chat"} onClick={() => setOpen(false)}>
               <X size={18} />
@@ -88,8 +109,8 @@ export function Nuvira() {
             {lines.length === 0 ? (
               <p className="bubble">
                 {es
-                  ? "Hola, soy Nuvira. Dime qué buscas y te llevo a esa parte de Gateworld."
-                  : "Hi, I’m Nuvira. Tell me what you’re looking for and I’ll take you there."}
+                  ? "Hola, soy Nuvira. Pregúntame por un destino, tu itinerario o la tienda y te llevo."
+                  : "Hi, I’m Nuvira. Ask about a place, your itinerary or the shop and I’ll take you there."}
               </p>
             ) : null}
             {lines.map((line) => (
@@ -97,7 +118,7 @@ export function Nuvira() {
                 {line.text}
                 {line.target ? (
                   <button type="button" className="btn btn-soft nuvira-go" onClick={() => go(line.target!)}>
-                    {es ? "Llévame" : "Take me there"}
+                    {!sessionEmail && line.target.kind === "section" ? (es ? "Entrar" : "Sign in") : es ? "Llévame" : "Take me there"}
                   </button>
                 ) : null}
               </div>
@@ -133,7 +154,7 @@ export function Nuvira() {
         }}
       >
         {hint && !open ? <span className="nuvira-hint">{hint}</span> : null}
-        <img className={`nuvira-figure mood-${mood}`} src="/brand/nuvira.png" alt="" width={112} height={112} />
+        <img className={`nuvira-figure mood-${mood}`} src="/brand/nuvira.png" alt="" width={188} height={188} />
       </button>
     </div>
   );

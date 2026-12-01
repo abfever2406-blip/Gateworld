@@ -1,39 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-bg: #f5f5f7;
+  --font-sans: "Comfortaa", "Trebuchet MS", sans-serif;
+  --font-display: "Comfortaa", "Trebuchet MS", sans-serif;
+  --color-bg: #f7f4ee;
   --color-surface: #ffffff;
-  --color-fg: #1d1d1f;
-  --color-muted: #6e6e73;
-  --color-line: #d2d2d7;
-  --color-azure: #0071e3;
-  --color-azure-deep: #0071e3;
-  --color-link: #0066cc;
+  --color-fg: #14345c;
+  --color-muted: #4d6d90;
+  --color-line: #d5e3f0;
+  --color-azure: #0d4f9b;
+  --color-azure-deep: #0d4f9b;
+  --color-link: #0d4f9b;
   --color-gold: #9a6b00;
-  --color-foam: #f5f5f7;
-  --color-mist: #e8e8ed;
+  --color-foam: #e3dac9;
+  --color-mist: #c0dbee;
   --color-danger: #b00020;
   --color-ok: #1d6b3a;
   --color-on-azure: #ffffff;
-  --color-night: #000000;
-  --color-night-2: #1d1d1f;
+  --color-night: #0d4f9b;
+  --color-night-2: #0d4f9b;
 }
 
 html[data-tema="dark"] {
   color-scheme: dark;
-  --color-bg: #000000;
-  --color-surface: #1d1d1f;
-  --color-fg: #f5f5f7;
-  --color-muted: #a1a1a6;
-  --color-line: #333336;
-  --color-link: #2997ff;
-  --color-gold: #f5c451;
-  --color-foam: #000000;
-  --color-mist: #2c2c2e;
-  --color-azure: #2997ff;
-  --color-azure-deep: #0071e3;
+  --color-bg: #0b2748;
+  --color-surface: #12315a;
+  --color-fg: #c0dbee;
+  --color-muted: #9ec3de;
+  --color-line: #24548a;
+  --color-link: #c0dbee;
+  --color-gold: #e3dac9;
+  --color-foam: #0b2748;
+  --color-mist: #1a406e;
+  --color-azure: #0d4f9b;
+  --color-azure-deep: #0d4f9b;
 }
 
 @layer base {
@@ -194,7 +194,7 @@ html[data-tema="dark"] .nav {
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 .btn:hover {
-  background: #0077ed;
+  background: #08386e;
   transform: none;
 }
 .btn:active:not(:disabled) {
@@ -507,7 +507,7 @@ html[data-tema="dark"] .nav {
   border: 0;
   overflow: hidden;
   color: #fff;
-  background: #111;
+  background: #0d4f9b;
   cursor: pointer;
 }
 .promo:hover img {
@@ -665,8 +665,8 @@ html[data-tema="dark"] .nav {
 
 .nuvira {
   position: fixed;
-  left: 1rem;
-  bottom: 1rem;
+  right: 0.4rem;
+  bottom: 0.2rem;
   z-index: 46;
 }
 .nuvira-toggle {
@@ -677,11 +677,11 @@ html[data-tema="dark"] .nav {
   cursor: pointer;
 }
 .nuvira-figure {
-  width: 112px;
+  width: 188px;
   height: auto;
   display: block;
   transform-origin: 50% 88%;
-  filter: drop-shadow(0 12px 18px rgba(16, 24, 40, 0.22));
+  filter: drop-shadow(0 16px 22px rgba(13, 79, 155, 0.28));
 }
 .mood-idle .nuvira-figure { animation: nuvira-bob 2.8s ease-in-out infinite; }
 .mood-wave .nuvira-figure { animation: nuvira-wave 0.7s ease-in-out 3; }
@@ -690,23 +690,23 @@ html[data-tema="dark"] .nav {
 .mood-happy .nuvira-figure { animation: nuvira-hop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 2; }
 .nuvira-hint {
   position: absolute;
-  left: 96px;
-  bottom: 78px;
+  right: calc(100% + 8px);
+  bottom: 72px;
   width: max-content;
-  max-width: 180px;
-  padding: 0.35rem 0.6rem;
+  max-width: 200px;
+  padding: 0.4rem 0.7rem;
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-fg);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 .nuvira-panel {
   position: absolute;
-  left: 0;
-  bottom: 118px;
-  width: min(360px, calc(100vw - 2rem));
-  max-height: min(480px, calc(100vh - 9rem));
+  right: 0;
+  bottom: 210px;
+  width: min(380px, calc(100vw - 1.5rem));
+  max-height: min(520px, calc(100vh - 12rem));
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
@@ -847,33 +847,33 @@ html[data-tema="dark"] .nav {
   align-content: center;
   justify-items: center;
   text-align: center;
-  color: #f5f5f7;
-  background: #000;
+  color: #c0dbee;
+  background: #0d4f9b;
 }
 .cta-final h2 {
   margin: 0 0 0.6rem;
-  color: #fff;
+  color: #c0dbee;
   font-size: clamp(2.4rem, 5vw, 4.2rem);
   letter-spacing: -0.04em;
 }
 .cta-final p {
   margin: 0 0 1rem;
-  color: #a1a1a6;
+  color: #c0dbee;
   font-size: 1.25rem;
 }
 .cta-final .link-cta {
-  color: #2997ff;
+  color: #e3dac9;
 }
 
 .space {
-  color: #f5f5f7;
-  background: #000;
+  color: #c0dbee;
+  background: #0d4f9b;
 }
 .space h2, .space .section-head p {
-  color: #f5f5f7;
+  color: #c0dbee;
 }
 .space .section-head p {
-  color: #a1a1a6;
+  color: #e3dac9;
 }
 .globe-grid {
   display: grid;
@@ -1349,8 +1349,8 @@ input:focus, select:focus, textarea:focus {
 .chat {
   position: fixed;
   z-index: 45;
-  right: 1rem;
-  bottom: 1rem;
+  left: 1rem;
+  bottom: 4.5rem;
   width: min(420px, calc(100vw - 2rem));
   height: min(620px, calc(100vh - 6rem));
   display: flex;
@@ -1386,6 +1386,7 @@ input:focus, select:focus, textarea:focus {
   border-radius: 1rem;
   background: var(--color-foam);
   border: 1px solid var(--color-line);
+  white-space: pre-wrap;
 }
 .bubble.mine {
   margin-left: auto;
@@ -1565,7 +1566,7 @@ dialog.modal::backdrop {
 }
 .player {
   aspect-ratio: 16 / 9;
-  background: #12213a;
+  background: #0d4f9b;
 }
 .product div, .video-card div {
   padding: 0.9rem 1rem 1rem;
@@ -1615,8 +1616,15 @@ th {
 }
 .socials {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+.socials a {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
 }
 .err {
   color: var(--color-danger);
@@ -1660,7 +1668,7 @@ th {
 }
 .to-top {
   position: fixed;
-  right: 1rem;
+  left: 1rem;
   bottom: 1rem;
   z-index: 30;
   opacity: 0;
@@ -1682,9 +1690,9 @@ th {
   font-size: 12px;
 }
 html[data-tema="dark"] .footer {
-  background: #000;
-  color: #a1a1a6;
-  border-top: 1px solid #333;
+  background: #0b2748;
+  color: #c0dbee;
+  border-top: 1px solid #24548a;
 }
 .footer-grid {
   position: relative;
@@ -1735,6 +1743,111 @@ html[data-tema="dark"] .footer strong {
   text-align: center;
   font-size: 12px;
   color: #6e6e73;
+}
+.social-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.6rem;
+  text-align: center;
+}
+.socials a.icon-btn {
+  width: 42px;
+  height: 42px;
+}
+.auth-card {
+  width: min(32rem, 100%);
+  margin: 1.5rem auto;
+  padding: 1.5rem 1.3rem 1.3rem;
+  display: grid;
+  gap: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border: 1px solid var(--color-line);
+  border-radius: 1.4rem;
+}
+.auth-card h1 {
+  margin: 0;
+}
+.auth-card label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-weight: 500;
+}
+.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  padding: 0;
+  flex: none;
+}
+.cart-btn {
+  gap: 0.45rem;
+}
+.product-shot {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  cursor: zoom-in;
+}
+.preview-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, #0b2748 58%, transparent);
+}
+.preview-card {
+  width: min(480px, 100%);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border-radius: 1.2rem;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  animation: preview-in 0.22s ease;
+}
+.preview-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #fff;
+  display: block;
+}
+.preview-card > div {
+  padding: 1rem 1.1rem 1.15rem;
+}
+@keyframes preview-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.product-page {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.4rem;
+  align-items: start;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.product-gallery {
+  display: grid;
+  gap: 0.7rem;
+}
+.product-gallery img {
+  width: 100%;
+  border-radius: 1rem;
+  background: #fff;
+  object-fit: contain;
 }
 
 .reveal {
@@ -1819,7 +1932,7 @@ html[data-tema="dark"] .footer strong {
 }
 
 @media (max-width: 980px) {
-  .globe-grid, .contact-grid, .steps, .plan-grid, .stats, .footer-grid, .promo-grid {
+  .globe-grid, .contact-grid, .steps, .plan-grid, .stats, .footer-grid, .promo-grid, .product-page {
     grid-template-columns: 1fr;
   }
   .burger {
@@ -1860,6 +1973,16 @@ html[data-tema="dark"] .footer strong {
   .hero {
     min-height: 100svh;
     padding: 6.5rem 1.4rem 8vh;
+  }
+  .nuvira-figure {
+    width: 132px;
+  }
+  .nuvira-panel {
+    position: fixed;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 8.6rem;
+    width: auto;
   }
   .promo {
     min-height: 460px;
