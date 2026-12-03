@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Send, X } from "lucide-react";
 import { guideReply, type GuideMood, type GuideTarget } from "@/lib/guide";
 import { buildItinerary } from "@/lib/chat";
@@ -17,6 +18,7 @@ export function Nuvira() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const sessionEmail = useStore((s) => s.sessionEmail);
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
   const [mood, setMood] = useState<GuideMood>("wave");
   const [hint, setHint] = useState("");
   const [text, setText] = useState("");
@@ -94,8 +96,18 @@ export function Nuvira() {
 
   return (
     <div className={`nuvira mood-${mood}`}>
+      <AnimatePresence>
       {open ? (
-        <section className="nuvira-panel" data-mood={mood} aria-label={es ? "Chat con Nuvira" : "Chat with Nuvira"}>
+        <motion.section
+          key="nuvira-chat"
+          className="nuvira-panel"
+          data-mood={mood}
+          aria-label={es ? "Chat con Nuvira" : "Chat with Nuvira"}
+          initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+          transition={{ duration: reduce ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
           <header>
             <div>
               <strong>Nuvira</strong>
@@ -140,8 +152,9 @@ export function Nuvira() {
               <Send size={16} />
             </button>
           </form>
-        </section>
+        </motion.section>
       ) : null}
+      </AnimatePresence>
       <button
         type="button"
         className="nuvira-toggle"

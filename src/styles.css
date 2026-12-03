@@ -524,6 +524,8 @@ html[data-tema="dark"] .nav {
 }
 .promo {
   position: relative;
+  display: block;
+  width: 100%;
   min-height: 580px;
   padding: 0;
   border: 0;

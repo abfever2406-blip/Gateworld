@@ -167,7 +167,7 @@ export function Home({ section }: { section?: SectionId }) {
             </div>
           </div>
         </header>
-        <section className="promo-grid" aria-label={t("heroMosaic")}>
+        <Stagger className="promo-grid" label={t("heroMosaic")}>
           {mosaic.map((spot) => (
             <button key={spot.id} type="button" className="promo" onClick={() => onMap(spot.id)}>
               <img src={spot.src} alt="" />
@@ -177,7 +177,7 @@ export function Home({ section }: { section?: SectionId }) {
               </span>
             </button>
           ))}
-        </section>
+        </Stagger>
         <div className="stats">
           <div className="stat">
             <CountUp value={destinations.length} />

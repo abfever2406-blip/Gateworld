@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, Clapperboard, Compass, Globe2, Mail, MapPinned, MessagesSquare, ShoppingBag, Sparkles, Star, Ticket, X } from "lucide-react";
 import type { Lang } from "@/lib/messages";
 
@@ -85,6 +86,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const reduce = useReducedMotion();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -100,15 +102,22 @@ export function Modal({
         if (event.target === ref.current) onClose();
       }}
     >
-      <div className="modal-card">
-        <div className="cal-head">
-          <h3>{title}</h3>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={closeLabel}>
-            <X size={18} />
-          </button>
-        </div>
-        {children}
-      </div>
+      {open ? (
+        <motion.div
+          className="modal-card"
+          initial={reduce ? false : { opacity: 0, y: 14, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: reduce ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="cal-head">
+            <h3>{title}</h3>
+            <button type="button" className="icon-btn" onClick={onClose} aria-label={closeLabel}>
+              <X size={18} />
+            </button>
+          </div>
+          {children}
+        </motion.div>
+      ) : null}
     </dialog>
   );
 }

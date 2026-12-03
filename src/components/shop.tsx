@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages";
 import { useStore, useHydrated } from "@/lib/store";
 import { SectionIcon, money } from "@/components/ui";
+import { Stagger } from "@/components/motion-bits";
 
 const cats: Array<ProductCategory | "all"> = ["all", "bag", "wear", "trip", "paper"];
 
@@ -55,7 +56,7 @@ export function Shop() {
       {list.length === 0 ? (
         <div className="empty">{t("shopEmpty")}</div>
       ) : (
-        <div className="shop-grid">
+        <Stagger className="shop-grid">
           {list.map((product) => {
             const alt = product.gallery.find((src) => src !== product.image);
             return (
@@ -92,7 +93,7 @@ export function Shop() {
               </article>
             );
           })}
-        </div>
+        </Stagger>
       )}
     </section>
   );

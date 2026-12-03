@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { products, tx } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { useHydrated, useStore, type Order } from "@/lib/store";

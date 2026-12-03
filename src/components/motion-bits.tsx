@@ -1,5 +1,5 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -60,14 +60,23 @@ const item = {
   show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease } },
 };
 
-export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
+export function Stagger({
+  children,
+  className,
+  label,
+}: {
+  children: ReactNode;
+  className?: string;
+  label?: string;
+}) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       className={className}
+      aria-label={label}
       initial={reduce ? "show" : "hidden"}
       whileInView="show"
-      viewport={{ once: true, amount: 0.28 }}
+      viewport={{ once: true, amount: 0.2 }}
       variants={list}
     >
       {Children.map(children, (child, index) => (
