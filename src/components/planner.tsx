@@ -155,7 +155,7 @@ export function Planner({
     return (
       <article key={trip.id} className="trip">
         <h3>
-          {trip.title} {trip.demo ? <span className="badge">{t("planDemo")}</span> : null}
+          {trip.title}
         </h3>
         <p className="muted" style={{ margin: 0 }}>
           {dest ? tx(lang, dest.name) : trip.destinationId} · {trip.start} · {trip.time} · {trip.days} {t("daysSuffix")}

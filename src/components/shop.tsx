@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import { productCategoryKey, products, tx, type ProductCategory } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
@@ -12,8 +13,6 @@ export function Shop() {
   const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<ProductCategory | "all">("all");
-  const [detail, setDetail] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [summary, setSummary] = useState(false);
   const hydrated = useHydrated();
@@ -42,14 +41,11 @@ export function Shop() {
     .filter((x): x is { product: (typeof products)[number]; qty: number } => !!x);
   const total = lines.reduce((sum, line) => sum + line.product.price * line.qty, 0);
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
-  const current = products.find((p) => p.id === detail) ?? null;
-  const popped = products.find((p) => p.id === preview) ?? null;
 
   return (
     <section id="tienda" className="section section-alt">
       <div className="section-head">
         <h2><SectionIcon name="tienda" />{t("shopTitle")}</h2>
-        <p>{t("shopLead")}</p>
       </div>
       <div className="toolbar">
         <label className="search">
@@ -72,66 +68,44 @@ export function Shop() {
         <div className="empty">{t("shopEmpty")}</div>
       ) : (
         <div className="shop-grid">
-          {list.map((product) => (
-            <article key={product.id} className="product">
-              <button type="button" className="product-shot" onClick={() => setPreview(product.id)}>
-                <img src={product.image} alt={tx(lang, product.name)} loading="lazy" />
-              </button>
-              <div>
-                <h3 style={{ margin: "0 0 0.3rem" }}>{tx(lang, product.name)}</h3>
-                <p className="muted">{tx(lang, product.description)}</p>
-                <p className="price">{money(product.price, lang)}</p>
-                <p className="muted">{t("shopReference")}</p>
-                <div className="actions">
-                  <button type="button" className="btn btn-soft" onClick={() => setDetail(product.id)}>
-                    {t("shopDetails")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      addToCart(product.id);
-                      notify(t("shopAdded"));
-                    }}
-                  >
-                    {t("shopAdd")}
-                  </button>
+          {list.map((product) => {
+            const alt = product.gallery.find((src) => src !== product.image);
+            return (
+              <article key={product.id} className="product">
+                <Link to="/producto/$id" params={{ id: product.id }} className="product-shot">
+                  <img src={product.image} alt={tx(lang, product.name)} loading="lazy" />
+                  {alt ? (
+                    <span className="product-pop">
+                      <img src={alt} alt="" />
+                    </span>
+                  ) : null}
+                </Link>
+                <div>
+                  <h3 style={{ margin: "0 0 0.3rem" }}>
+                    <Link to="/producto/$id" params={{ id: product.id }}>{tx(lang, product.name)}</Link>
+                  </h3>
+                  <p className="price">{money(product.price, lang)}</p>
+                  <div className="actions">
+                    <Link className="btn btn-soft" to="/producto/$id" params={{ id: product.id }}>
+                      {t("shopDetails")}
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        addToCart(product.id);
+                        notify(t("shopAdded"));
+                      }}
+                    >
+                      {t("shopAdd")}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
-      <Modal open={!!current} title={current ? tx(lang, current.name) : ""} closeLabel={t("commonClose")} onClose={() => setDetail(null)}>
-        {current ? (
-          <div>
-            <img className="cover" src={current.image} alt={tx(lang, current.name)} />
-            <p>{tx(lang, current.description)}</p>
-            <p>{tx(lang, current.detail)}</p>
-            <ul>
-              <li>{lang === "es" ? "Material" : "Material"}: {tx(lang, current.material)}</li>
-              <li>{lang === "es" ? "Medida" : "Size"}: {tx(lang, current.size)}</li>
-              <li>{lang === "es" ? "Cuidado" : "Care"}: {tx(lang, current.care)}</li>
-            </ul>
-            <p className="price">{money(current.price, lang)}</p>
-            <div className="actions">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  addToCart(current.id);
-                  notify(t("shopAdded"));
-                }}
-              >
-                {t("shopAdd")}
-              </button>
-              <button type="button" className="btn btn-soft" onClick={() => window.open(`/producto/${current.id}`, "_blank", "noopener")}>
-                {lang === "es" ? "Abrir en otra ventana" : "Open in a new window"}
-              </button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
       <Modal open={cartOpen} title={t("shopCart")} closeLabel={t("shopClose")} onClose={() => setCartOpen(false)}>
         {lines.length === 0 ? (
           <div className="empty">{t("shopEmptyCart")}</div>
@@ -191,49 +165,6 @@ export function Shop() {
           {t("shopCheckout")}
         </button>
       </Modal>
-      {popped ? (
-        <div className="preview-pop" role="dialog" aria-modal="true" aria-label={tx(lang, popped.name)}>
-          <article className="preview-card">
-            <img src={popped.image} alt={tx(lang, popped.name)} />
-            <div>
-              <h3>{tx(lang, popped.name)}</h3>
-              <p>{tx(lang, popped.description)}</p>
-              <p className="price">{money(popped.price, lang)}</p>
-              <div className="actions">
-                <button type="button" className="btn btn-soft" onClick={() => setPreview(null)}>
-                  {t("commonClose")}
-                </button>
-                <button type="button" className="btn" onClick={() => window.open(`/producto/${popped.id}`, "_blank", "noopener")}>
-                  {lang === "es" ? "Ver detalle" : "See details"}
-                </button>
-              </div>
-            </div>
-          </article>
-        </div>
-      ) : null}
-      <h3 style={{ marginTop: "2rem" }}>{lang === "es" ? "Ficha técnica" : "Specifications"}</h3>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{lang === "es" ? "Pieza" : "Piece"}</th>
-              <th>{lang === "es" ? "Material" : "Material"}</th>
-              <th>{lang === "es" ? "Medida" : "Size"}</th>
-              <th>{lang === "es" ? "Cuidado" : "Care"}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((product) => (
-              <tr key={product.id}>
-                <td>{tx(lang, product.name)}</td>
-                <td>{tx(lang, product.material)}</td>
-                <td>{tx(lang, product.size)}</td>
-                <td>{tx(lang, product.care)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </section>
   );
 }

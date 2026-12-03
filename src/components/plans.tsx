@@ -43,7 +43,7 @@ export function Plans() {
             {plan.popular ? <span className="badge">{t("subPopular")}</span> : null}
             <h3>{tx(lang, plan.name)}</h3>
             <p className="price">{plan.price === 0 ? t("subFree") : money(plan.price, lang)}</p>
-            <p className="muted">{plan.price === 0 ? t("subPayNote") : t("subMonth")}</p>
+            {plan.price === 0 ? null : <p className="muted">{t("subMonth")}</p>}
             <p>{tx(lang, plan.blurb)}</p>
             <ul>
               {rows.slice(0, 5).map((row) => (
@@ -91,7 +91,6 @@ export function Plans() {
           </tbody>
         </table>
       </div>
-      <p className="muted">{t("subPayNote")}</p>
     </section>
   );
 }

@@ -44,8 +44,8 @@ const routes: Route[] = [
   {
     keys: ["tienda", "comprar", "merch", "bolsa", "gorra", "playera", "suéter", "sueter", "peluche", "estampa", "bangkok", "shop", "buy", "cart"],
     target: { kind: "section", id: "tienda" },
-    es: "En la tienda están la bolsa, la gorra, la playera, el suéter, mi peluche y la estampa de Bangkok. Toca la foto para el preview, y el detalle se abre en otra ventana. El carrito no cobra.",
-    en: "The shop has the tote, cap, tee, sweater, my plush and the Bangkok print. Tap the photo for a preview, and the detail opens in a new window. The cart does not charge you.",
+    es: "En la tienda están la bolsa, la gorra, la playera, el suéter, mi peluche y la estampa de Bangkok. Pasa el cursor sobre la foto para ver el otro ángulo, y al elegirla se abre la ficha en esta misma página.",
+    en: "The shop has the tote, cap, tee, sweater, my plush and the Bangkok print. Hover the photo to see the other angle, and choosing it opens the product page in this same tab.",
   },
   {
     keys: ["reseña", "resena", "comunidad", "opinión", "opinion", "review"],

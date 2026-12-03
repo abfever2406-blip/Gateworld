@@ -130,7 +130,7 @@ export function Community() {
                   <div className="actions">
                     <Stars value={review.rating} label={`${review.rating} / 5`} />
                     {dest ? <span className="badge">{tx(lang, dest.name)}</span> : null}
-                    {review.demo ? <span className="badge">{t("revDemo")}</span> : <span className="badge">{t("revYours")}</span>}
+                    {review.demo ? null : <span className="badge">{t("revYours")}</span>}
                   </div>
                   <p>{lang === "en" && review.textEn ? review.textEn : review.text}</p>
                   <button type="button" className="btn btn-ghost" onClick={() => removeReview(review.id)}>

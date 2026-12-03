@@ -43,7 +43,6 @@ export function Videos() {
               </button>
             ))}
           </div>
-          <p className="muted">{t("vidCredits")}</p>
         </div>
       </div>
     </section>

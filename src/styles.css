@@ -1791,13 +1791,86 @@ html[data-tema="dark"] .footer strong {
 .cart-btn {
   gap: 0.45rem;
 }
+.product {
+  overflow: visible;
+  position: relative;
+}
 .product-shot {
+  position: relative;
   display: block;
   width: 100%;
   padding: 0;
   border: 0;
   background: #fff;
-  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+  color: inherit;
+}
+.product h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.product-pop {
+  position: absolute;
+  z-index: 5;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 46%;
+  padding: 0.3rem;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(13, 39, 72, 0.28);
+  opacity: 0;
+  transform: translateY(8px) scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.product:hover .product-pop,
+.product:focus-within .product-pop {
+  opacity: 1;
+  transform: none;
+}
+.product-pop img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+}
+.spec-block {
+  margin-top: 1.3rem;
+}
+.spec-block h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+}
+.spec-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  background: transparent;
+}
+.spec-table th,
+.spec-table td {
+  width: 50%;
+  padding: 0.8rem 0.85rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.spec-table th {
+  color: var(--color-muted);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--color-mist) 80%, transparent);
+}
+.spec-table tr:nth-child(even) th,
+.spec-table tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--color-mist) 42%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-pop {
+    transition: none;
+  }
 }
 .preview-pop {
   position: fixed;

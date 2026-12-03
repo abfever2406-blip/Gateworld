@@ -245,23 +245,13 @@ export function Destinations({
                 </ul>
               </>
             ) : null}
-            {open.references.length ? (
-              <>
-                <h4>{t("detailRefs")}</h4>
-                <ul>
-                  {open.references.map((r) => (
-                    <li key={r.es}>{tx(lang, r)}</li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
             <h4>{t("detailReviews")}</h4>
             {related.length === 0 ? (
               <p className="muted">{t("detailNoReviews")}</p>
             ) : (
               related.map((r) => (
                 <article key={r.id} className="trip">
-                  <strong>{r.author}</strong> {r.demo ? <span className="badge">{t("revDemo")}</span> : null}
+                  <strong>{r.author}</strong>
                   <div>
                     <Stars value={r.rating} label={`${r.rating}/5`} />
                   </div>

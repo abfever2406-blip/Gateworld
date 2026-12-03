@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { products, tx } from "@/lib/content";
+import { productCategoryKey, products, tx } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { Shell } from "@/components/shell";
@@ -33,11 +33,6 @@ function ProductPage() {
               <p>{tx(lang, product.description)}</p>
               <p>{tx(lang, product.detail)}</p>
               <p className="price">{money(product.price, lang)}</p>
-              <ul>
-                <li>{es ? "Material" : "Material"}: {tx(lang, product.material)}</li>
-                <li>{es ? "Medida" : "Size"}: {tx(lang, product.size)}</li>
-                <li>{es ? "Cuidado" : "Care"}: {tx(lang, product.care)}</li>
-              </ul>
               <div className="actions">
                 <button
                   type="button"
@@ -53,6 +48,29 @@ function ProductPage() {
                   {es ? "Volver a la tienda" : "Back to the shop"}
                 </Link>
               </div>
+              <section className="spec-block">
+                <h2>{es ? "Características del producto" : "Product specifications"}</h2>
+                <table className="spec-table">
+                  <tbody>
+                    <tr>
+                      <th scope="row">{es ? "Categoría" : "Category"}</th>
+                      <td>{t(productCategoryKey(product.category))}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">{es ? "Material" : "Material"}</th>
+                      <td>{tx(lang, product.material)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">{es ? "Medida" : "Size"}</th>
+                      <td>{tx(lang, product.size)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">{es ? "Cuidado" : "Care"}</th>
+                      <td>{tx(lang, product.care)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
             </div>
           </article>
         ) : (

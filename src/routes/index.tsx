@@ -152,7 +152,6 @@ export function Home({ section }: { section?: SectionId }) {
     <Shell>
       <main id="contenido">
         <header className="hero">
-          <p className="banner">{t("demoBanner")}</p>
           <div className="hero-copy">
             <p className="hero-eyebrow">{t("heroKicker")}</p>
             <h1>{t("heroTitle")}</h1>

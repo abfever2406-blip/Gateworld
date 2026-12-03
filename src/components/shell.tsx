@@ -276,11 +276,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </a>
             ))}
           </div>
-          <small>{t("footerSocialNote")}</small>
         </div>
         <div className="legal">
           <div>© {t("footerCopy")}</div>
-          <small>{t("footerPhotos")}</small>
         </div>
       </footer>
       <button
