@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectionRouteImport } from './routes/$section'
+import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PoliticasSlugRouteImport } from './routes/politicas.$slug'
 import { Route as ProductoIdRouteImport } from './routes/producto.$id'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const SectionRoute = SectionRouteImport.update({
   id: '/$section',
   path: '/$section',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CarritoRoute = CarritoRouteImport.update({
+  id: '/carrito',
+  path: '/carrito',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -44,6 +50,7 @@ const ProductoIdRoute = ProductoIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/carrito': typeof CarritoRoute
   '/login': typeof LoginRoute
   '/politicas/$slug': typeof PoliticasSlugRoute
   '/producto/$id': typeof ProductoIdRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/carrito': typeof CarritoRoute
   '/login': typeof LoginRoute
   '/politicas/$slug': typeof PoliticasSlugRoute
   '/producto/$id': typeof ProductoIdRoute
@@ -59,19 +67,33 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/carrito': typeof CarritoRoute
   '/login': typeof LoginRoute
   '/politicas/$slug': typeof PoliticasSlugRoute
   '/producto/$id': typeof ProductoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$section' | '/login' | '/politicas/$slug' | '/producto/$id'
+  fullPaths:
+    | '/'
+    | '/$section'
+    | '/carrito'
+    | '/login'
+    | '/politicas/$slug'
+    | '/producto/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$section' | '/login' | '/politicas/$slug' | '/producto/$id'
+  to:
+    | '/'
+    | '/$section'
+    | '/carrito'
+    | '/login'
+    | '/politicas/$slug'
+    | '/producto/$id'
   id:
     | '__root__'
     | '/'
     | '/$section'
+    | '/carrito'
     | '/login'
     | '/politicas/$slug'
     | '/producto/$id'
@@ -80,6 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SectionRoute: typeof SectionRoute
+  CarritoRoute: typeof CarritoRoute
   LoginRoute: typeof LoginRoute
   PoliticasSlugRoute: typeof PoliticasSlugRoute
   ProductoIdRoute: typeof ProductoIdRoute
@@ -99,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/$section'
       fullPath: '/$section'
       preLoaderRoute: typeof SectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/carrito': {
+      id: '/carrito'
+      path: '/carrito'
+      fullPath: '/carrito'
+      preLoaderRoute: typeof CarritoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -128,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SectionRoute: SectionRoute,
+  CarritoRoute: CarritoRoute,
   LoginRoute: LoginRoute,
   PoliticasSlugRoute: PoliticasSlugRoute,
   ProductoIdRoute: ProductoIdRoute,

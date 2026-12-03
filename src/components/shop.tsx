@@ -5,7 +5,7 @@ import { productCategoryKey, products, tx, type ProductCategory } from "@/lib/co
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages";
 import { useStore, useHydrated } from "@/lib/store";
-import { Modal, SectionIcon, money } from "@/components/ui";
+import { SectionIcon, money } from "@/components/ui";
 
 const cats: Array<ProductCategory | "all"> = ["all", "bag", "wear", "trip", "paper"];
 
@@ -13,15 +13,10 @@ export function Shop() {
   const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<ProductCategory | "all">("all");
-  const [cartOpen, setCartOpen] = useState(false);
-  const [summary, setSummary] = useState(false);
   const hydrated = useHydrated();
   const cartAll = useStore((s) => s.cart);
   const cart = hydrated ? cartAll : [];
   const addToCart = useStore((s) => s.addToCart);
-  const setQty = useStore((s) => s.setQty);
-  const removeFromCart = useStore((s) => s.removeFromCart);
-  const saveOrder = useStore((s) => s.saveOrder);
   const notify = useStore((s) => s.notify);
 
   const list = useMemo(() => {
@@ -33,13 +28,6 @@ export function Shop() {
     });
   }, [query, cat]);
 
-  const lines = cart
-    .map((item) => {
-      const product = products.find((p) => p.id === item.productId);
-      return product ? { product, qty: item.qty } : null;
-    })
-    .filter((x): x is { product: (typeof products)[number]; qty: number } => !!x);
-  const total = lines.reduce((sum, line) => sum + line.product.price * line.qty, 0);
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
@@ -52,10 +40,10 @@ export function Shop() {
           {t("shopSearch")}
           <input value={query} placeholder={t("shopSearchPh")} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        <button type="button" className="btn cart-btn" onClick={() => setCartOpen(true)}>
+        <Link className="btn cart-btn" to="/carrito">
           <ShoppingBag size={18} aria-hidden="true" />
           {t("shopCart")} ({count})
-        </button>
+        </Link>
       </div>
       <div className="chips" style={{ marginBottom: "1rem" }}>
         {cats.map((id) => (
@@ -106,65 +94,6 @@ export function Shop() {
           })}
         </div>
       )}
-      <Modal open={cartOpen} title={t("shopCart")} closeLabel={t("shopClose")} onClose={() => setCartOpen(false)}>
-        {lines.length === 0 ? (
-          <div className="empty">{t("shopEmptyCart")}</div>
-        ) : (
-          <div>
-            {lines.map((line) => (
-              <div key={line.product.id} className="trip">
-                <strong>{tx(lang, line.product.name)}</strong>
-                <p className="muted">{money(line.product.price, lang)}</p>
-                <div className="actions">
-                  <button type="button" className="icon-btn" aria-label={t("shopQty")} onClick={() => setQty(line.product.id, line.qty - 1)}>
-                    −
-                  </button>
-                  <span>
-                    {t("shopQty")}: {line.qty}
-                  </span>
-                  <button type="button" className="icon-btn" aria-label={t("shopQty")} onClick={() => setQty(line.product.id, line.qty + 1)}>
-                    +
-                  </button>
-                  <button type="button" className="btn btn-ghost" onClick={() => removeFromCart(line.product.id)}>
-                    {t("shopRemove")}
-                  </button>
-                </div>
-              </div>
-            ))}
-            <p className="price">
-              {t("shopTotal")}: {money(total, lang)}
-            </p>
-            <button type="button" className="btn" onClick={() => setSummary(true)}>
-              {t("shopCheckout")}
-            </button>
-          </div>
-        )}
-      </Modal>
-      <Modal open={summary} title={t("shopCheckout")} closeLabel={t("commonClose")} onClose={() => setSummary(false)}>
-        <ul>
-          {lines.map((line) => (
-            <li key={line.product.id}>
-              {tx(lang, line.product.name)} × {line.qty} · {money(line.product.price * line.qty, lang)}
-            </li>
-          ))}
-        </ul>
-        <p className="price">
-          {t("shopTotal")}: {money(total, lang)}
-        </p>
-        <p>{t("shopCheckoutNote")}</p>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            saveOrder();
-            setSummary(false);
-            setCartOpen(false);
-            notify(t("shopCheckoutOk"));
-          }}
-        >
-          {t("shopCheckout")}
-        </button>
-      </Modal>
     </section>
   );
 }

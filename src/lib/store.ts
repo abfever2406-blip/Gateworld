@@ -34,6 +34,7 @@ export type Account = {
 };
 
 export type CartItem = { productId: string; qty: number };
+export type Order = { id: string; at: string; items: CartItem[] };
 
 export type ChatMessage = {
   id: string;
@@ -120,6 +121,7 @@ type State = {
   trips: Trip[];
   reviews: Review[];
   cart: CartItem[];
+  orders: Order[];
   plan: PlanId;
   profileName: string;
   threads: Record<string, ChatMessage[]>;
@@ -144,7 +146,7 @@ type State = {
   setQty: (productId: string, qty: number) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
-  saveOrder: () => void;
+  saveOrder: () => Order | null;
   openChat: (advisorId: string) => void;
   closeChat: () => void;
   pushMessage: (advisorId: string, message: ChatMessage) => void;
@@ -165,6 +167,7 @@ export const useStore = create<State>()(
       trips: seedTrips,
       reviews: seedReviews,
       cart: [],
+      orders: [],
       plan: "free",
       profileName: "",
       threads: {},
@@ -208,7 +211,13 @@ export const useStore = create<State>()(
       },
       removeFromCart: (productId) => set({ cart: get().cart.filter((c) => c.productId !== productId) }),
       clearCart: () => set({ cart: [] }),
-      saveOrder: () => set({ lastOrderAt: new Date().toISOString(), cart: [] }),
+      saveOrder: () => {
+        const items = get().cart;
+        if (!items.length) return null;
+        const order: Order = { id: crypto.randomUUID(), at: new Date().toISOString(), items };
+        set({ orders: [order, ...get().orders], lastOrderAt: order.at, cart: [] });
+        return order;
+      },
       openChat: (advisorId) => set({ chatOpen: true, activeAdvisorId: advisorId }),
       closeChat: () => set({ chatOpen: false }),
       pushMessage: (advisorId, message) => {
@@ -254,6 +263,7 @@ export const useStore = create<State>()(
         trips: s.trips,
         reviews: s.reviews,
         cart: s.cart,
+        orders: s.orders,
         plan: s.plan,
         profileName: s.profileName,
         threads: s.threads,

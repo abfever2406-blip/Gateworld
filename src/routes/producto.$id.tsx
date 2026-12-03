@@ -44,7 +44,10 @@ function ProductPage() {
                 >
                   {t("shopAdd")}
                 </button>
-                <Link className="btn btn-soft" to="/$section" params={{ section: "tienda" }}>
+                <Link className="btn btn-soft" to="/carrito">
+                  {es ? "Ver carrito" : "View cart"}
+                </Link>
+                <Link className="btn btn-ghost" to="/$section" params={{ section: "tienda" }}>
                   {es ? "Volver a la tienda" : "Back to the shop"}
                 </Link>
               </div>

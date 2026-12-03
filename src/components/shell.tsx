@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUp, Facebook, Instagram, Moon, Sun } from "lucide-react";
-import { socialLinks } from "@/lib/content";
+import { ArrowUp, Facebook, Instagram, Moon, ShoppingBag, Sun } from "lucide-react";
+import { ETHICS_URL, socialLinks } from "@/lib/content";
 import { policies } from "@/lib/policies";
 import { useI18n } from "@/lib/i18n";
 import { isSection } from "@/lib/sections";
@@ -9,7 +9,7 @@ import { useStore, useHydrated } from "@/lib/store";
 import { ChatDock } from "@/components/advisors";
 import { LogoBoot, Nuvira } from "@/components/nuvira";
 
-function SocialIcon({ id }: { id: string }) {
+export function SocialIcon({ id }: { id: string }) {
   if (id === "instagram") return <Instagram size={16} aria-hidden="true" />;
   if (id === "facebook") return <Facebook size={16} aria-hidden="true" />;
   return (
@@ -49,8 +49,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const profileName = useStore((s) => s.profileName);
   const plan = useStore((s) => s.plan);
   const sessionEmail = useStore((s) => s.sessionEmail);
+  const cart = useStore((s) => s.cart);
   const logoutAccount = useStore((s) => s.logoutAccount);
   const signed = hydrated && !!sessionEmail;
+  const cartCount = hydrated ? cart.reduce((sum, item) => sum + item.qty, 0) : 0;
   const name = signed ? profileName : "";
   const activePlan = hydrated ? plan : "free";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -177,6 +179,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {lang === "es" ? "Salir" : "Log out"}
             </button>
           ) : null}
+          <Link to="/politicas/$slug" params={{ slug: "privacidad" }} onClick={close}>
+            {lang === "es" ? "Privacidad" : "Privacy"}
+          </Link>
+          <a href={ETHICS_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
+            {lang === "es" ? "Código de ética" : "Code of ethics"}
+          </a>
+          <Link className="icon-btn cart-link" to="/carrito" aria-label={t("shopCart")} onClick={close}>
+            <ShoppingBag size={18} aria-hidden="true" />
+            {cartCount > 0 ? <span className="cart-count">{cartCount}</span> : null}
+          </Link>
           <button
             type="button"
             className="icon-btn"
