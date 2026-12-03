@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUp, Facebook, Instagram, Moon, ShoppingBag, Sun } from "lucide-react";
-import { ETHICS_URL, socialLinks } from "@/lib/content";
+import { ETHICS_URL, TERMS_URL, socialLinks } from "@/lib/content";
 import { policies } from "@/lib/policies";
 import { useI18n } from "@/lib/i18n";
 import { isSection } from "@/lib/sections";
@@ -182,6 +182,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link to="/politicas/$slug" params={{ slug: "privacidad" }} onClick={close}>
             {lang === "es" ? "Privacidad" : "Privacy"}
           </Link>
+          <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
+            {lang === "es" ? "Seguridad" : "Security"}
+          </a>
           <a href={ETHICS_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
             {lang === "es" ? "Código de ética" : "Code of ethics"}
           </a>

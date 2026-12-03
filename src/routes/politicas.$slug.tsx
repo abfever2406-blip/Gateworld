@@ -13,7 +13,12 @@ function PolicyPage() {
   const { t, lang } = useI18n();
   const policy = findPolicy(slug);
   const es = lang === "es";
-  const pdf = policy?.slug === "terminos" ? TERMS_URL : policy?.slug === "conducta" ? ETHICS_URL : null;
+  const pdf =
+    policy?.slug === "terminos" || policy?.slug === "seguridad"
+      ? TERMS_URL
+      : policy?.slug === "conducta"
+        ? ETHICS_URL
+        : null;
   return (
     <Shell>
       <main id="contenido" className="section">
@@ -27,13 +32,13 @@ function PolicyPage() {
             {pdf ? (
               <p>
                 <a href={pdf} target="_blank" rel="noopener noreferrer">
-                  {policy.slug === "terminos"
+                  {policy.slug === "conducta"
                     ? es
-                      ? "Abrir el PDF de términos y condiciones"
-                      : "Open the terms and conditions PDF"
-                    : es
                       ? "Abrir el PDF del código de ética"
-                      : "Open the code of ethics PDF"}
+                      : "Open the code of ethics PDF"
+                    : es
+                      ? "Abrir el PDF de políticas de uso y seguridad"
+                      : "Open the use and security policies PDF"}
                 </a>
               </p>
             ) : null}
