@@ -15,6 +15,7 @@ import { Shop } from "@/components/shop";
 import { Plans } from "@/components/plans";
 import { Contact } from "@/components/contact";
 import { Reveal, SectionIcon } from "@/components/ui";
+import { BlurText, CountUp, Stagger } from "@/components/motion-bits";
 
 export const Route = createFileRoute("/")({
   component: () => <Home />,
@@ -34,7 +35,7 @@ function PublicHome() {
         <header className="hero">
           <div className="hero-copy">
             <p className="hero-eyebrow">{t("heroKicker")}</p>
-            <h1>{t("heroTitle")}</h1>
+            <BlurText text={t("heroTitle")} />
             <p className="hero-lead">
               {es
                 ? "Gateworld ordena destinos, un planeta, una agenda y asesores en un solo lugar. Entras, aceptas los términos y después ves el menú completo."
@@ -52,11 +53,11 @@ function PublicHome() {
             <h2><SectionIcon name="como" />{t("howTitle")}</h2>
             <p>{t("howLead")}</p>
           </div>
-          <div className="steps">
+          <Stagger className="steps">
             <article className="step"><i>1</i><h3>{t("step1t")}</h3><p>{t("step1d")}</p></article>
             <article className="step"><i>2</i><h3>{t("step2t")}</h3><p>{t("step2d")}</p></article>
             <article className="step"><i>3</i><h3>{t("step3t")}</h3><p>{t("step3d")}</p></article>
-          </div>
+          </Stagger>
         </section>
       </main>
     </Shell>
@@ -154,7 +155,7 @@ export function Home({ section }: { section?: SectionId }) {
         <header className="hero">
           <div className="hero-copy">
             <p className="hero-eyebrow">{t("heroKicker")}</p>
-            <h1>{t("heroTitle")}</h1>
+            <BlurText text={t("heroTitle")} />
             <p className="hero-lead">{t("heroLead")}</p>
             <div className="actions">
               <Link className="link-cta" to="/$section" params={{ section: "destinos" }}>
@@ -179,19 +180,19 @@ export function Home({ section }: { section?: SectionId }) {
         </section>
         <div className="stats">
           <div className="stat">
-            <b>{destinations.length}</b>
+            <CountUp value={destinations.length} />
             <span>{t("statDest")}</span>
           </div>
           <div className="stat">
-            <b>{countries}</b>
+            <CountUp value={countries} />
             <span>{t("statCountries")}</span>
           </div>
           <div className="stat">
-            <b>{advisors.length}</b>
+            <CountUp value={advisors.length} />
             <span>{t("statAdvisors")}</span>
           </div>
           <div className="stat">
-            <b>4</b>
+            <CountUp value={4} />
             <span>{t("statTrips")}</span>
           </div>
         </div>
@@ -202,29 +203,23 @@ export function Home({ section }: { section?: SectionId }) {
               <p>{t("howLead")}</p>
             </div>
           </Reveal>
-          <div className="steps">
-            <Reveal>
-              <article className="step">
-                <i>1</i>
-                <h3>{t("step1t")}</h3>
-                <p>{t("step1d")}</p>
-              </article>
-            </Reveal>
-            <Reveal>
-              <article className="step">
-                <i>2</i>
-                <h3>{t("step2t")}</h3>
-                <p>{t("step2d")}</p>
-              </article>
-            </Reveal>
-            <Reveal>
-              <article className="step">
-                <i>3</i>
-                <h3>{t("step3t")}</h3>
-                <p>{t("step3d")}</p>
-              </article>
-            </Reveal>
-          </div>
+          <Stagger className="steps">
+            <article className="step">
+              <i>1</i>
+              <h3>{t("step1t")}</h3>
+              <p>{t("step1d")}</p>
+            </article>
+            <article className="step">
+              <i>2</i>
+              <h3>{t("step2t")}</h3>
+              <p>{t("step2d")}</p>
+            </article>
+            <article className="step">
+              <i>3</i>
+              <h3>{t("step3t")}</h3>
+              <p>{t("step3d")}</p>
+            </article>
+          </Stagger>
         </section>
         <div className="cta-band">
           <p>{t("ctaReady")}</p>

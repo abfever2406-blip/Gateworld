@@ -597,6 +597,18 @@ html[data-tema="dark"] .nav {
   text-align: center;
   box-shadow: none;
 }
+.blur-word {
+  display: inline-block;
+  white-space: pre;
+}
+.hero h1 {
+  animation-name: hero-leave;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: --hero;
+  animation-range: exit 8% exit 78%;
+}
 .stat b {
   display: block;
   font-family: var(--font-display);
@@ -604,6 +616,7 @@ html[data-tema="dark"] .nav {
   font-weight: 600;
   letter-spacing: -0.04em;
   color: var(--color-fg);
+  font-variant-numeric: tabular-nums;
 }
 .stat + .stat {
   box-shadow: inset 1px 0 0 var(--color-line);

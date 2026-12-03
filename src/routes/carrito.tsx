@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { products, tx } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { useHydrated, useStore, type Order } from "@/lib/store";
@@ -29,6 +30,7 @@ function CartPage() {
   const saveOrder = useStore((s) => s.saveOrder);
   const notify = useStore((s) => s.notify);
   const [placed, setPlaced] = useState<Order | null>(null);
+  const reduce = useReducedMotion();
   const items = hydrated ? cart : [];
   const lines = linesOf(items);
   const total = lines.reduce((sum, line) => sum + line.product.price * line.qty, 0);
@@ -66,8 +68,16 @@ function CartPage() {
           ) : (
             <div className="cart-layout">
               <ul className="cart-lines">
+                <AnimatePresence initial={false}>
                 {lines.map((line) => (
-                  <li key={line.product.id}>
+                  <motion.li
+                    key={line.product.id}
+                    layout
+                    initial={reduce ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(4px)" }}
+                    transition={{ duration: reduce ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  >
                     <img src={line.product.image} alt="" />
                     <div>
                       <strong>
@@ -92,8 +102,9 @@ function CartPage() {
                       </div>
                     </div>
                     <b>{money(line.product.price * line.qty, lang)}</b>
-                  </li>
+                  </motion.li>
                 ))}
+                </AnimatePresence>
               </ul>
               <aside className="cart-summary">
                 <p className="price">
