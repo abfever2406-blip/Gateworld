@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import type { PlanId } from "@/lib/content";
 
 export type Trip = {
@@ -35,6 +35,71 @@ export type Account = {
 
 export type CartItem = { productId: string; qty: number };
 export type Order = { id: string; at: string; items: CartItem[] };
+export type CartBag = { cart: CartItem[]; orders: Order[] };
+
+const GUEST_BAG = "guest";
+
+function bagKey(email: string | null) {
+  return email ?? GUEST_BAG;
+}
+
+function cleanItems(value: unknown): CartItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as { productId?: unknown; qty?: unknown };
+    const productId = typeof row.productId === "string" ? row.productId : "";
+    const qty = typeof row.qty === "number" ? Math.floor(row.qty) : 0;
+    return productId && qty > 0 ? [{ productId, qty }] : [];
+  });
+}
+
+function cleanOrders(value: unknown): Order[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as { id?: unknown; at?: unknown; items?: unknown };
+    if (typeof row.id !== "string" || typeof row.at !== "string") return [];
+    return [{ id: row.id, at: row.at, items: cleanItems(row.items) }];
+  });
+}
+
+function mergeCart(base: CartItem[], extra: CartItem[]) {
+  const map = new Map(base.map((item) => [item.productId, item.qty]));
+  for (const item of extra) map.set(item.productId, (map.get(item.productId) ?? 0) + item.qty);
+  return [...map.entries()].map(([productId, qty]) => ({ productId, qty }));
+}
+
+const memoryStore = new Map<string, string>();
+
+const browserStorage: StateStorage = {
+  getItem: (name) => {
+    if (typeof window === "undefined") return memoryStore.get(name) ?? null;
+    try {
+      return window.localStorage.getItem(name);
+    } catch {
+      return memoryStore.get(name) ?? null;
+    }
+  },
+  setItem: (name, value) => {
+    memoryStore.set(name, value);
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(name, value);
+    } catch {
+      /* The cart still lives in memory if the browser blocks storage. */
+    }
+  },
+  removeItem: (name) => {
+    memoryStore.delete(name);
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      /* Ignore private-mode storage failures. */
+    }
+  },
+};
 
 export type ChatMessage = {
   id: string;
@@ -122,6 +187,7 @@ type State = {
   reviews: Review[];
   cart: CartItem[];
   orders: Order[];
+  bags: Record<string, CartBag>;
   plan: PlanId;
   profileName: string;
   threads: Record<string, ChatMessage[]>;
@@ -168,6 +234,7 @@ export const useStore = create<State>()(
       reviews: seedReviews,
       cart: [],
       orders: [],
+      bags: {},
       plan: "free",
       profileName: "",
       threads: {},
@@ -196,26 +263,38 @@ export const useStore = create<State>()(
       addToCart: (productId) => {
         const cart = get().cart;
         const found = cart.find((c) => c.productId === productId);
-        set({
-          cart: found
-            ? cart.map((c) => (c.productId === productId ? { ...c, qty: c.qty + 1 } : c))
-            : [...cart, { productId, qty: 1 }],
-        });
+        const next = found
+          ? cart.map((c) => (c.productId === productId ? { ...c, qty: c.qty + 1 } : c))
+          : [...cart, { productId, qty: 1 }];
+        const key = bagKey(get().sessionEmail);
+        set({ cart: next, bags: { ...get().bags, [key]: { cart: next, orders: get().orders } } });
       },
       setQty: (productId, qty) => {
-        if (qty < 1) {
-          set({ cart: get().cart.filter((c) => c.productId !== productId) });
-          return;
-        }
-        set({ cart: get().cart.map((c) => (c.productId === productId ? { ...c, qty } : c)) });
+        const next = qty < 1 ? get().cart.filter((c) => c.productId !== productId) : get().cart.map((c) => (c.productId === productId ? { ...c, qty } : c));
+        const key = bagKey(get().sessionEmail);
+        set({ cart: next, bags: { ...get().bags, [key]: { cart: next, orders: get().orders } } });
       },
-      removeFromCart: (productId) => set({ cart: get().cart.filter((c) => c.productId !== productId) }),
-      clearCart: () => set({ cart: [] }),
+      removeFromCart: (productId) => {
+        const next = get().cart.filter((c) => c.productId !== productId);
+        const key = bagKey(get().sessionEmail);
+        set({ cart: next, bags: { ...get().bags, [key]: { cart: next, orders: get().orders } } });
+      },
+      clearCart: () => {
+        const key = bagKey(get().sessionEmail);
+        set({ cart: [], bags: { ...get().bags, [key]: { cart: [], orders: get().orders } } });
+      },
       saveOrder: () => {
         const items = get().cart;
         if (!items.length) return null;
         const order: Order = { id: crypto.randomUUID(), at: new Date().toISOString(), items };
-        set({ orders: [order, ...get().orders], lastOrderAt: order.at, cart: [] });
+        const orders = [order, ...get().orders];
+        const key = bagKey(get().sessionEmail);
+        set({
+          orders,
+          lastOrderAt: order.at,
+          cart: [],
+          bags: { ...get().bags, [key]: { cart: [], orders } },
+        });
         return order;
       },
       openChat: (advisorId) => set({ chatOpen: true, activeAdvisorId: advisorId }),
@@ -245,25 +324,51 @@ export const useStore = create<State>()(
           passwordHash,
           termsAt: new Date().toISOString(),
         };
-        set({ users: [...get().users, account], sessionEmail: emailKey, profileName: account.name });
+        const key = bagKey(get().sessionEmail);
+        const bags = { ...get().bags, [key]: { cart: get().cart, orders: get().orders }, [emailKey]: { cart: get().cart, orders: get().orders } };
+        if (key === GUEST_BAG) bags[GUEST_BAG] = { cart: [], orders: [] };
+        set({ users: [...get().users, account], sessionEmail: emailKey, profileName: account.name, bags, cart: get().cart, orders: get().orders });
         return true;
       },
       loginAccount: (email, passwordHash) => {
         const emailKey = email.trim().toLowerCase();
         const account = get().users.find((user) => user.email === emailKey && user.passwordHash === passwordHash);
         if (!account) return false;
-        set({ sessionEmail: emailKey, profileName: account.name });
+        const key = bagKey(get().sessionEmail);
+        const saved = get().bags[emailKey] ?? { cart: [], orders: [] };
+        const cart = key === GUEST_BAG ? mergeCart(cleanItems(saved.cart), get().cart) : cleanItems(saved.cart);
+        const orders = cleanOrders(saved.orders);
+        const bags = {
+          ...get().bags,
+          [key]: { cart: get().cart, orders: get().orders },
+          [emailKey]: { cart, orders },
+        };
+        if (key === GUEST_BAG) bags[GUEST_BAG] = { cart: [], orders: [] };
+        set({ sessionEmail: emailKey, profileName: account.name, cart, orders, bags });
         return true;
       },
-      logoutAccount: () => set({ sessionEmail: null }),
+      logoutAccount: () => {
+        const email = get().sessionEmail;
+        if (!email) return;
+        const guest = get().bags[GUEST_BAG] ?? { cart: [], orders: [] };
+        set({
+          sessionEmail: null,
+          bags: { ...get().bags, [email]: { cart: get().cart, orders: get().orders } },
+          cart: cleanItems(guest.cart),
+          orders: cleanOrders(guest.orders),
+        });
+      },
     }),
     {
       name: "gw-state",
+      version: 1,
+      storage: createJSONStorage(() => browserStorage),
       partialize: (s) => ({
         trips: s.trips,
         reviews: s.reviews,
         cart: s.cart,
         orders: s.orders,
+        bags: s.bags,
         plan: s.plan,
         profileName: s.profileName,
         threads: s.threads,
@@ -273,12 +378,35 @@ export const useStore = create<State>()(
         users: s.users,
         sessionEmail: s.sessionEmail,
       }),
+      migrate: (persisted) => {
+        const saved = (persisted ?? {}) as {
+          cart?: unknown;
+          orders?: unknown;
+          bags?: Record<string, { cart?: unknown; orders?: unknown }>;
+          sessionEmail?: string | null;
+        };
+        const cart = cleanItems(saved.cart);
+        const orders = cleanOrders(saved.orders);
+        const bags: Record<string, CartBag> = {};
+        if (saved.bags && typeof saved.bags === "object") {
+          for (const [key, bag] of Object.entries(saved.bags)) {
+            bags[key] = { cart: cleanItems(bag?.cart), orders: cleanOrders(bag?.orders) };
+          }
+        }
+        const owner = saved.sessionEmail || GUEST_BAG;
+        if (!bags[owner]) bags[owner] = { cart, orders };
+        return { ...saved, cart: bags[owner].cart, orders: bags[owner].orders, bags };
+      },
     },
   ),
 );
 
 export function useHydrated() {
   const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  useEffect(() => {
+    const finish = () => setHydrated(true);
+    if (useStore.persist.hasHydrated()) finish();
+    return useStore.persist.onFinishHydration(finish);
+  }, []);
   return hydrated;
 }
